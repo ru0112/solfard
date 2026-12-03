@@ -12,6 +12,7 @@ type PdfPreviewProps = {
   file: string;
   title: string;
   currentPage: number;
+  navigationRequest: number;
   onPageCountChange: (pageCount: number) => void;
 };
 
@@ -19,6 +20,7 @@ export default function PdfPreview({
   file,
   title,
   currentPage,
+  navigationRequest,
   onPageCountChange,
 }: PdfPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -44,7 +46,7 @@ export default function PdfPreview({
     containerRef.current
       ?.querySelector<HTMLElement>(`[data-page-number="${currentPage}"]`)
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [currentPage, numPages, pageWidth]);
+  }, [currentPage, navigationRequest, numPages, pageWidth]);
 
   return (
     <div ref={containerRef} className="w-full">

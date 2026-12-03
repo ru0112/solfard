@@ -68,6 +68,7 @@ export default function RoomPage() {
   const [audio, setAudio] = useState<AudioFile | null>(null);
   const [sections, setSections] = useState<Section[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageNavigationRequest, setPageNavigationRequest] = useState(0);
   const [sheetPageCount, setSheetPageCount] = useState<number | null>(null);
   const [audioDuration, setAudioDuration] = useState<number | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
@@ -310,6 +311,7 @@ export default function RoomPage() {
     }
 
     setCurrentPage(section.sheet_page);
+    setPageNavigationRequest((request) => request + 1);
     setCurrentTime(section.start_seconds);
     try {
       player.currentTime = section.start_seconds;
@@ -412,6 +414,7 @@ export default function RoomPage() {
                     file={sheetUrl}
                     title={sheet.title}
                     currentPage={currentPage}
+                    navigationRequest={pageNavigationRequest}
                     onPageCountChange={setSheetPageCount}
                   />
                 ) : (
