@@ -11,9 +11,16 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 type PdfPreviewProps = {
   file: string;
   title: string;
+  currentPage: number;
+  onPageCountChange: (pageCount: number) => void;
 };
 
-export default function PdfPreview({ file, title }: PdfPreviewProps) {
+export default function PdfPreview({
+  file,
+  title,
+  currentPage,
+  onPageCountChange,
+}: PdfPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [pageWidth, setPageWidth] = useState(0);
   const [numPages, setNumPages] = useState(0);
@@ -31,6 +38,13 @@ export default function PdfPreview({ file, title }: PdfPreviewProps) {
     observer.observe(container);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!Number.isInteger(currentPage) || currentPage < 1 || currentPage > numPages) return;
+    containerRef.current
+      ?.querySelector<HTMLElement>(`[data-page-number="${currentPage}"]`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [currentPage, numPages, pageWidth]);
 
   return (
     <div ref={containerRef} className="w-full">
@@ -61,6 +75,7 @@ export default function PdfPreview({ file, title }: PdfPreviewProps) {
             error={<p className="py-8 text-center text-sm text-red-700">PDFを読み込めませんでした。</p>}
             onLoadSuccess={({ numPages: pageCount }) => {
               setNumPages(pageCount);
+              onPageCountChange(pageCount);
               setError("");
             }}
             onLoadError={(cause) => setError(cause.message)}
@@ -68,17 +83,18 @@ export default function PdfPreview({ file, title }: PdfPreviewProps) {
           >
             {pageWidth > 0 &&
               Array.from({ length: numPages }, (_, index) => (
-                <Page
-                  key={`${title}-${index + 1}`}
-                  pageNumber={index + 1}
-                  width={pageWidth}
-                  devicePixelRatio={Math.min(window.devicePixelRatio || 1, 2)}
-                  renderTextLayer={false}
-                  renderAnnotationLayer={false}
-                  className="mb-4 overflow-hidden rounded-lg bg-white shadow-sm last:mb-0"
-                  loading={<p className="py-8 text-center text-sm text-stone-500">ページを描画しています…</p>}
-                  error={<p className="py-8 text-center text-sm text-red-700">このページを描画できませんでした。</p>}
-                />
+                <div key={`${title}-${index + 1}`} data-page-number={index + 1}>
+                  <Page
+                    pageNumber={index + 1}
+                    width={pageWidth}
+                    devicePixelRatio={Math.min(window.devicePixelRatio || 1, 2)}
+                    renderTextLayer={false}
+                    renderAnnotationLayer={false}
+                    className="mb-4 overflow-hidden rounded-lg bg-white shadow-sm last:mb-0"
+                    loading={<p className="py-8 text-center text-sm text-stone-500">ページを描画しています…</p>}
+                    error={<p className="py-8 text-center text-sm text-red-700">このページを描画できませんでした。</p>}
+                  />
+                </div>
               ))}
           </Document>
         </>
