@@ -1,10 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { Database } from "@/lib/database.types";
 import { getSupabaseClient } from "@/lib/supabase";
+
+const PdfPreview = dynamic(() => import("@/components/pdf-preview"), {
+  ssr: false,
+  loading: () => <p className="py-8 text-center text-sm text-stone-500">PDFを読み込んでいます…</p>,
+});
 
 type Room = Database["public"]["Tables"]["rooms"]["Row"];
 type Sheet = Database["public"]["Tables"]["sheet_musics"]["Row"];
@@ -252,11 +258,7 @@ export default function RoomPage() {
             <div className="flex min-h-[420px] items-center justify-center bg-stone-100 p-3 sm:min-h-[620px]">
               {sheetUrl && sheet ? (
                 isPdf ? (
-                  <iframe
-                    title={`${sheet.title} — 楽譜プレビュー`}
-                    src={sheetUrl}
-                    className="h-[600px] w-full rounded-lg bg-white sm:h-[760px]"
-                  />
+                  <PdfPreview key={sheet.file_path} file={sheetUrl} title={sheet.title} />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
